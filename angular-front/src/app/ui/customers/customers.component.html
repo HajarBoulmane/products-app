@@ -1,0 +1,26 @@
+<div class="card mb-4">
+  <div class="card-header">Nouveau client</div>
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-3"><input class="form-control" placeholder="Nom" [(ngModel)]="newCustomer.name"></div>
+      <div class="col-md-3"><input class="form-control" placeholder="Adresse" [(ngModel)]="newCustomer.address"></div>
+      <div class="col-md-3"><input class="form-control" placeholder="Email" [(ngModel)]="newCustomer.email"></div>
+      <div class="col-md-2"><input class="form-control" placeholder="Téléphone" [(ngModel)]="newCustomer.phone"></div>
+      <div class="col-md-1"><button class="btn btn-primary w-100" (click)="saveCustomer()"><i class="bi bi-plus-lg"></i></button></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Liste des clients</div>
+  <div class="card-body">
+    <table class="table table-striped">
+      <thead><tr><th>Nom</th><th>Adresse</th><th>Email</th><th>Téléphone</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let c of customers">
+          <td>{{c.name}}</td><td>{{c.address}}</td><td>{{c.email}}</td><td>{{c.phone}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

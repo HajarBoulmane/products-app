@@ -1,0 +1,57 @@
+import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { API } from '../../config';
+
+@Component({
+  selector: 'app-products',
+  templateUrl: './products.component.html',
+  styleUrl: './products.component.css'
+})
+export class ProductsComponent implements OnInit {
+  products: any[] = [];
+  categories: any[] = [];
+  states = ['DISPONIBLE', 'RUPTURE', 'PRODUCTION', 'ABANDON'];
+  newCategory: any = { name: '', description: '' };
+  newProduct: any = { name: '', price: 0, quantity: 0, state: 'DISPONIBLE', categoryId: '' };
+
+  constructor(private http: HttpClient) { }
+
+  ngOnInit(): void {
+    this.loadCategories();
+    this.loadProducts();
+  }
+
+  loadCategories() {
+    this.http.get<any[]>(`${API}/queries/categories/all`).subscribe({
+      next: data => this.categories = data,
+      error: err => console.log(err)
+    });
+  }
+
+  loadProducts() {
+    this.http.get<any[]>(`${API}/queries/products/all`).subscribe({
+      next: data => this.products = data,
+      error: err => console.log(err)
+    });
+  }
+
+  saveCategory() {
+    this.http.post(`${API}/commands/categories/create`, this.newCategory, { responseType: 'text' }).subscribe({
+      next: () => {
+        this.newCategory = { name: '', description: '' };
+        setTimeout(() => this.loadCategories(), 500);
+      },
+      error: err => console.log(err)
+    });
+  }
+
+  saveProduct() {
+    this.http.post(`${API}/commands/products/create`, this.newProduct, { responseType: 'text' }).subscribe({
+      next: () => {
+        this.newProduct = { name: '', price: 0, quantity: 0, state: 'DISPONIBLE', categoryId: '' };
+        setTimeout(() => this.loadProducts(), 500);
+      },
+      error: err => console.log(err)
+    });
+  }
+}

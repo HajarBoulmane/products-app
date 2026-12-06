@@ -27,3 +27,7 @@ spring:
           uri: lb://ORDER-SERVICE
           predicates:
             - Path=/commands/orders/**,/queries/orders/**
+        - id: analytics-service
+          uri: lb://ANALYTICS-SERVICE
+          predicates:
+            - Path=/analytics/**

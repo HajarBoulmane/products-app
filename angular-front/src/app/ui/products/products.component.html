@@ -1,0 +1,53 @@
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-4">
+      <div class="card-header">Nouvelle catégorie</div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-md-5"><input class="form-control" placeholder="Nom" [(ngModel)]="newCategory.name"></div>
+          <div class="col-md-5"><input class="form-control" placeholder="Description" [(ngModel)]="newCategory.description"></div>
+          <div class="col-md-2"><button class="btn btn-primary w-100" (click)="saveCategory()"><i class="bi bi-plus-lg"></i></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">Nouveau produit</div>
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-2"><input class="form-control" placeholder="Nom" [(ngModel)]="newProduct.name"></div>
+      <div class="col-md-2"><input type="number" class="form-control" placeholder="Prix" [(ngModel)]="newProduct.price"></div>
+      <div class="col-md-2"><input type="number" class="form-control" placeholder="Quantité" [(ngModel)]="newProduct.quantity"></div>
+      <div class="col-md-2">
+        <select class="form-select" [(ngModel)]="newProduct.state">
+          <option *ngFor="let s of states" [value]="s">{{s}}</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" [(ngModel)]="newProduct.categoryId">
+          <option value="">-- catégorie --</option>
+          <option *ngFor="let c of categories" [value]="c.id">{{c.name}}</option>
+        </select>
+      </div>
+      <div class="col-md-1"><button class="btn btn-primary w-100" (click)="saveProduct()"><i class="bi bi-plus-lg"></i></button></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Liste des produits</div>
+  <div class="card-body">
+    <table class="table table-striped">
+      <thead><tr><th>Nom</th><th>Prix</th><th>Quantité</th><th>État</th><th>Catégorie</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let p of products">
+          <td>{{p.name}}</td><td>{{p.price}}</td><td>{{p.quantity}}</td>
+          <td><span class="badge" [ngClass]="p.state === 'DISPONIBLE' ? 'bg-success' : 'bg-secondary'">{{p.state}}</span></td>
+          <td>{{p.category?.name}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
