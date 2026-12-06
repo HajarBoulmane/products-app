@@ -19,8 +19,8 @@ export class CustomersComponent implements OnInit {
 
   loadCustomers() {
     this.http.get<any[]>(`${API}/queries/customers/all`).subscribe({
-      next: data => this.customers = data,
-      error: err => console.log(err)
+      next: (data: any) => this.customers = data,
+      error: (err: any) => console.log(err)
     });
   }
 
@@ -30,7 +30,7 @@ export class CustomersComponent implements OnInit {
         this.newCustomer = { name: '', address: '', email: '', phone: '' };
         setTimeout(() => this.loadCustomers(), 500);
       },
-      error: err => console.log(err)
+      error: (err: any) => console.log(err)
     });
   }
 }

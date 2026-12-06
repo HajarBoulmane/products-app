@@ -23,15 +23,15 @@ export class ProductsComponent implements OnInit {
 
   loadCategories() {
     this.http.get<any[]>(`${API}/queries/categories/all`).subscribe({
-      next: data => this.categories = data,
-      error: err => console.log(err)
+      next: (data: any) => this.categories = data,
+      error: (err: any) => console.log(err)
     });
   }
 
   loadProducts() {
     this.http.get<any[]>(`${API}/queries/products/all`).subscribe({
-      next: data => this.products = data,
-      error: err => console.log(err)
+      next: (data: any) => this.products = data,
+      error: (err: any) => console.log(err)
     });
   }
 
@@ -41,7 +41,7 @@ export class ProductsComponent implements OnInit {
         this.newCategory = { name: '', description: '' };
         setTimeout(() => this.loadCategories(), 500);
       },
-      error: err => console.log(err)
+      error: (err: any) => console.log(err)
     });
   }
 
@@ -51,7 +51,7 @@ export class ProductsComponent implements OnInit {
         this.newProduct = { name: '', price: 0, quantity: 0, state: 'DISPONIBLE', categoryId: '' };
         setTimeout(() => this.loadProducts(), 500);
       },
-      error: err => console.log(err)
+      error: (err: any) => console.log(err)
     });
   }
 }

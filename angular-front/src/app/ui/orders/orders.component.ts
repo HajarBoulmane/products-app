@@ -18,15 +18,15 @@ export class OrdersComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadOrders();
-    this.http.get<any[]>(`${API}/queries/customers/all`).subscribe(d => this.customers = d);
-    this.http.get<any[]>(`${API}/queries/products/all`).subscribe(d => this.products = d);
+    this.http.get<any[]>(`${API}/queries/customers/all`).subscribe((d: any) => this.customers = d);
+    this.http.get<any[]>(`${API}/queries/products/all`).subscribe((d: any) => this.products = d);
     this.addLine();
   }
 
   loadOrders() {
     this.http.get<any[]>(`${API}/queries/orders/all`).subscribe({
-      next: data => this.orders = data,
-      error: err => console.log(err)
+      next: (data: any) => this.orders = data,
+      error: (err: any) => console.log(err)
     });
   }
 
@@ -56,14 +56,14 @@ export class OrdersComponent implements OnInit {
         this.addLine();
         setTimeout(() => this.loadOrders(), 500);
       },
-      error: err => console.log(err)
+      error: (err: any) => console.log(err)
     });
   }
 
   changeStatus(order: any, status: string) {
     this.http.put(`${API}/commands/orders/updateStatus/${order.id}`, { status: status }, { responseType: 'text' }).subscribe({
       next: () => setTimeout(() => this.loadOrders(), 500),
-      error: err => console.log(err)
+      error: (err: any) => console.log(err)
     });
   }
 
