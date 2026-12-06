@@ -1,0 +1,70 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+
+actor "Utilisateur" as user
+component "Angular Front\n:4200" as front
+component "Keycloak\nOAuth2 / OIDC :8180" as kc
+component "API Gateway\n:8888" as gw
+component "Discovery Service\nEureka :8761" as eureka
+component "Config Service\n:9999" as cfg
+database "Git\nconfig-repo" as git
+
+package "customer-service :8081" {
+  component "Command side" as cmdC
+  component "Query side" as qryC
+}
+package "inventory-service :8082" {
+  component "Command side" as cmdI
+  component "Query side" as qryI
+}
+package "order-service :8083" {
+  component "Command side" as cmdO
+  component "Query side" as qryO
+}
+
+database "customer_db\nMySQL" as dbC
+database "inventory_db\nMySQL" as dbI
+database "order_db\nMySQL" as dbO
+
+component "Axon Server\nEvent Store + Command/Query bus\n:8124 / :8024" as axon
+queue "Kafka Broker\ntopic orders :9092" as kafka
+component "analytics-service :8084\nKafka Streams\nfenêtre 5 s" as analytics
+
+user --> front
+front --> kc : login (OIDC)
+front --> gw : REST + JWT
+gw --> cmdC
+gw --> qryC
+gw --> cmdI
+gw --> qryI
+gw --> cmdO
+gw --> qryO
+gw --> analytics : SSE
+
+cmdC --> axon : commands / events
+cmdI --> axon
+cmdO --> axon
+axon --> qryC : events (projection)
+axon --> qryI
+axon --> qryO
+
+qryC --> dbC
+qryI --> dbI
+qryO --> dbO
+
+qryO --> kafka : OrderEventDTO
+kafka --> analytics
+
+cfg --> git
+gw ..> eureka
+analytics ..> eureka
+cmdC ..> eureka
+cmdI ..> eureka
+cmdO ..> eureka
+cmdC ..> cfg
+cmdI ..> cfg
+cmdO ..> cfg
+gw ..> kc : JWT validé par\nchaque service
+@enduml

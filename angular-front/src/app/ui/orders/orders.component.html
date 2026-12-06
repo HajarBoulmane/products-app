@@ -1,4 +1,4 @@
-<div class="card mb-4">
+<div class="card mb-4" *ngIf="isAdmin">
   <div class="card-header">Nouvelle commande</div>
   <div class="card-body">
     <div class="row g-2 mb-3">
@@ -43,7 +43,7 @@
           <td>{{o.lines?.length}}</td>
           <td>{{o.totalAmount}}</td>
           <td>
-            <select class="form-select form-select-sm" [ngModel]="o.status" (ngModelChange)="changeStatus(o, $event)">
+            <select class="form-select form-select-sm" [disabled]="!isAdmin" [ngModel]="o.status" (ngModelChange)="changeStatus(o, $event)">
               <option *ngFor="let s of statuses" [value]="s">{{s}}</option>
             </select>
           </td>

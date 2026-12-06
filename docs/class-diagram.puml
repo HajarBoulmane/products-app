@@ -1,0 +1,71 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+enum ProductState {
+  DISPONIBLE
+  RUPTURE
+  PRODUCTION
+  ABANDON
+}
+
+enum OrderStatus {
+  CREE
+  ACTIVEE
+  ABANDONNEE
+  EN_PREPARATION
+  EXPEDIEE
+  LIVREE
+}
+
+package "customer-service" {
+  class Customer {
+    id : String
+    name : String
+    address : String
+    email : String
+    phone : String
+  }
+}
+
+package "inventory-service" {
+  class Category {
+    id : String
+    name : String
+    description : String
+  }
+  class Product {
+    id : String
+    name : String
+    price : double
+    quantity : int
+    state : ProductState
+  }
+}
+
+package "order-service" {
+  class Order {
+    id : String
+    customerId : String
+    orderDate : Date
+    deliveryDate : Date
+    deliveryAddress : String
+    status : OrderStatus
+    totalAmount : double
+  }
+  class OrderLine {
+    id : String
+    productId : String
+    quantity : int
+    unitPrice : double
+    discount : double
+  }
+}
+
+Category "1" -- "*" Product
+Product --> ProductState
+Order --> OrderStatus
+Order "1" *-- "*" OrderLine
+Customer "1" .. "*" Order : customerId
+Product "1" .. "*" OrderLine : productId
+@enduml

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../../config';
+import { KeycloakService } from 'keycloak-angular';
 
 @Component({
   selector: 'app-orders',
@@ -14,7 +15,11 @@ export class OrdersComponent implements OnInit {
   statuses = ['CREE', 'ACTIVEE', 'ABANDONNEE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE'];
   newOrder: any = { customerId: '', deliveryDate: '', deliveryAddress: '', lines: [] };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private keycloak: KeycloakService) { }
+
+  get isAdmin(): boolean {
+    return this.keycloak.isUserInRole('ADMIN');
+  }
 
   ngOnInit(): void {
     this.loadOrders();

@@ -1,4 +1,10 @@
+x-common-env: &common-env
+  SPRING_CONFIG_IMPORT: configserver:http://config-service:9999
+  EUREKA_URL: http://discovery-service:8761/eureka
+  JAVA_TOOL_OPTIONS: -Xmx384m
+
 services:
+  # ===================== infrastructure =====================
   mysql:
     image: mysql:8.4
     container_name: mysql
@@ -8,13 +14,18 @@ services:
       - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   axon-server:
     image: axoniq/axonserver:latest
     container_name: axon-server
     ports:
-      - "8024:8024"   # dashboard
-      - "8124:8124"   # gRPC
+      - "8024:8024"
+      - "8124:8124"
     environment:
       AXONIQ_AXONSERVER_STANDALONE: "true"
 
@@ -26,14 +37,150 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:9093,PLAINTEXT_HOST://:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:19.0.3
+    container_name: keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./keycloak/orders-realm.json:/opt/keycloak/data/import/orders-realm.json:ro
+
+  # ===================== services techniques =====================
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+
+  config-service:
+    build: ./config-service
+    container_name: config-service
+    restart: on-failure
+    ports:
+      - "9999:9999"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      SPRING_CLOUD_CONFIG_SERVER_GIT_URI: file:///config-repo
+    volumes:
+      - ./config-repo:/config-repo:ro
+    depends_on:
+      - discovery-service
+
+  # ===================== micro-services métier =====================
+  customer-service:
+    build: ./customer-service
+    container_name: customer-service
+    restart: on-failure
+    ports:
+      - "8081:8081"
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/customer_db?createDatabaseIfNotExist=true
+      AXON_AXONSERVER_SERVERS: axon-server:8124
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/orders-realm/protocol/openid-connect/certs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_started
+      config-service:
+        condition: service_started
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    restart: on-failure
+    ports:
+      - "8082:8082"
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/inventory_db?createDatabaseIfNotExist=true
+      AXON_AXONSERVER_SERVERS: axon-server:8124
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/orders-realm/protocol/openid-connect/certs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_started
+      config-service:
+        condition: service_started
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    restart: on-failure
+    ports:
+      - "8083:8083"
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/order_db?createDatabaseIfNotExist=true
+      AXON_AXONSERVER_SERVERS: axon-server:8124
+      SPRING_CLOUD_STREAM_KAFKA_BINDER_BROKERS: kafka:29092
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/orders-realm/protocol/openid-connect/certs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      axon-server:
+        condition: service_started
+      kafka:
+        condition: service_started
+      config-service:
+        condition: service_started
+
+  analytics-service:
+    build: ./analytics-service
+    container_name: analytics-service
+    restart: on-failure
+    ports:
+      - "8084:8084"
+    environment:
+      <<: *common-env
+      SPRING_CLOUD_STREAM_KAFKA_STREAMS_BINDER_BROKERS: kafka:29092
+    depends_on:
+      kafka:
+        condition: service_started
+      config-service:
+        condition: service_started
+
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    restart: on-failure
+    ports:
+      - "8888:8888"
+    environment:
+      <<: *common-env
+    depends_on:
+      - config-service
+      - discovery-service
+
+  # ===================== frontend =====================
+  angular-front:
+    build: ./angular-front
+    container_name: angular-front
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway-service
+      - keycloak
 
 volumes:
   mysql-data:

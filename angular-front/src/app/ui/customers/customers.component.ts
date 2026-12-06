@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../../config';
+import { KeycloakService } from 'keycloak-angular';
 
 @Component({
   selector: 'app-customers',
@@ -11,7 +12,11 @@ export class CustomersComponent implements OnInit {
   customers: any[] = [];
   newCustomer: any = { name: '', address: '', email: '', phone: '' };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private keycloak: KeycloakService) { }
+
+  get isAdmin(): boolean {
+    return this.keycloak.isUserInRole('ADMIN');
+  }
 
   ngOnInit(): void {
     this.loadCustomers();

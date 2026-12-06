@@ -1,0 +1,24 @@
+<nav class="navbar navbar-expand-lg bg-dark navbar-dark px-3">
+  <a class="navbar-brand" routerLink="/">Orders App</a>
+  <ul class="navbar-nav me-auto">
+    <li class="nav-item"><a class="nav-link" routerLink="/customers" routerLinkActive="active"><i class="bi bi-people"></i> Clients</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/products" routerLinkActive="active"><i class="bi bi-box-seam"></i> Produits</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/orders" routerLinkActive="active"><i class="bi bi-cart"></i> Commandes</a></li>
+    <li class="nav-item"><a class="nav-link" routerLink="/analytics" routerLinkActive="active"><i class="bi bi-graph-up"></i> Analytics</a></li>
+  </ul>
+  <div class="d-flex align-items-center text-white">
+    <ng-container *ngIf="loggedIn; else notLogged">
+      <span class="me-3"><i class="bi bi-person-circle"></i> {{username}}
+        <span class="badge bg-info ms-1" *ngIf="roles.includes('ADMIN')">ADMIN</span>
+        <span class="badge bg-secondary ms-1" *ngIf="!roles.includes('ADMIN') && roles.includes('USER')">USER</span>
+      </span>
+      <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+    </ng-container>
+    <ng-template #notLogged>
+      <button class="btn btn-outline-light btn-sm" (click)="login()">Login</button>
+    </ng-template>
+  </div>
+</nav>
+<div class="container mt-4">
+  <router-outlet></router-outlet>
+</div>

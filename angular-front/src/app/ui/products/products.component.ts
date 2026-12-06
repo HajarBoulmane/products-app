@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../../config';
+import { KeycloakService } from 'keycloak-angular';
 
 @Component({
   selector: 'app-products',
@@ -14,7 +15,11 @@ export class ProductsComponent implements OnInit {
   newCategory: any = { name: '', description: '' };
   newProduct: any = { name: '', price: 0, quantity: 0, state: 'DISPONIBLE', categoryId: '' };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private keycloak: KeycloakService) { }
+
+  get isAdmin(): boolean {
+    return this.keycloak.isUserInRole('ADMIN');
+  }
 
   ngOnInit(): void {
     this.loadCategories();

@@ -1,0 +1,66 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+package "Command side (Event Sourcing)" {
+  class CustomerAggregate <<Aggregate>>
+  class CategoryAggregate <<Aggregate>>
+  class ProductAggregate <<Aggregate>>
+  class OrderAggregate <<Aggregate>>
+
+  class CreateCustomerCommand <<Command>>
+  class UpdateCustomerCommand <<Command>>
+  class CreateCategoryCommand <<Command>>
+  class UpdateCategoryCommand <<Command>>
+  class CreateProductCommand <<Command>>
+  class UpdateProductCommand <<Command>>
+  class CreateOrderCommand <<Command>>
+  class UpdateOrderStatusCommand <<Command>>
+
+  class CustomerCreatedEvent <<Event>>
+  class CustomerUpdatedEvent <<Event>>
+  class CategoryCreatedEvent <<Event>>
+  class CategoryUpdatedEvent <<Event>>
+  class ProductCreatedEvent <<Event>>
+  class ProductUpdatedEvent <<Event>>
+  class OrderCreatedEvent <<Event>>
+  class OrderStatusUpdatedEvent <<Event>>
+}
+
+package "Query side (projections)" {
+  class CustomerEventHandler
+  class CategoryEventHandler
+  class ProductEventHandler
+  class OrderEventHandler
+  class CustomerQueryHandler
+  class ProductQueryHandler
+  class OrderQueryHandler
+}
+
+CreateCustomerCommand --> CustomerAggregate
+UpdateCustomerCommand --> CustomerAggregate
+CreateCategoryCommand --> CategoryAggregate
+UpdateCategoryCommand --> CategoryAggregate
+CreateProductCommand --> ProductAggregate
+UpdateProductCommand --> ProductAggregate
+CreateOrderCommand --> OrderAggregate
+UpdateOrderStatusCommand --> OrderAggregate
+
+CustomerAggregate ..> CustomerCreatedEvent : apply
+CustomerAggregate ..> CustomerUpdatedEvent : apply
+CategoryAggregate ..> CategoryCreatedEvent : apply
+CategoryAggregate ..> CategoryUpdatedEvent : apply
+ProductAggregate ..> ProductCreatedEvent : apply
+ProductAggregate ..> ProductUpdatedEvent : apply
+OrderAggregate ..> OrderCreatedEvent : apply
+OrderAggregate ..> OrderStatusUpdatedEvent : apply
+
+CustomerCreatedEvent --> CustomerEventHandler
+CustomerUpdatedEvent --> CustomerEventHandler
+CategoryCreatedEvent --> CategoryEventHandler
+CategoryUpdatedEvent --> CategoryEventHandler
+ProductCreatedEvent --> ProductEventHandler
+ProductUpdatedEvent --> ProductEventHandler
+OrderCreatedEvent --> OrderEventHandler
+OrderStatusUpdatedEvent --> OrderEventHandler
+@enduml
