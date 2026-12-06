@@ -8,7 +8,7 @@ MySQL, Kafka + Kafka Streams, Angular 17, Keycloak (OAuth2 / OIDC), Docker Compo
  
 ## Architecture technique
  
-![Architecture technique](docs/architecture.png)
+![Architecture technique](screens/architecture.png)
  
 | Composant | Port | Rôle |
 |---|---|---|
@@ -30,7 +30,7 @@ Axon Server) et une partie **Query** (projection des événements dans MySQL, qu
  
 ## Diagramme de classes
  
-![Diagramme de classes](docs/class-diagram.png)
+![Diagramme de classes](screens/class-diagram.png)
  
 ## Sécurité
  
