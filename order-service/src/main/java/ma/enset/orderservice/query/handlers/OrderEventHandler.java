@@ -1,12 +1,14 @@
 package ma.enset.orderservice.query.handlers;
 
 import lombok.AllArgsConstructor;
+import ma.enset.orderservice.dtos.OrderEventDTO;
 import ma.enset.orderservice.events.OrderCreatedEvent;
 import ma.enset.orderservice.events.OrderStatusUpdatedEvent;
 import ma.enset.orderservice.query.entities.Order;
 import ma.enset.orderservice.query.entities.OrderLine;
 import ma.enset.orderservice.query.repository.OrderRepository;
 import org.axonframework.eventhandling.EventHandler;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class OrderEventHandler {
     private OrderRepository orderRepository;
+    private StreamBridge streamBridge;
 
     @EventHandler
     public void on(OrderCreatedEvent event) {
@@ -38,6 +41,12 @@ public class OrderEventHandler {
         order.setTotalAmount(event.getTotalAmount());
         order.setLines(lines);
         orderRepository.save(order);
+
+        streamBridge.send("orders-out", new OrderEventDTO(
+                event.getOrderId(),
+                event.getCustomerId(),
+                event.getTotalAmount()
+        ));
     }
 
     @EventHandler

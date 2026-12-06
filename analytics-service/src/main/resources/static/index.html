@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Real Time Analytics - Commandes</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 60px; }
+        .card { display: inline-block; margin: 20px; padding: 30px 50px; border: 1px solid #ccc; border-radius: 10px; }
+        .value { font-size: 48px; font-weight: bold; color: #2c7be5; }
+    </style>
+</head>
+<body>
+    <h1>Commandes sur une fenêtre de 5 secondes</h1>
+    <div class="card"><div>Nombre de commandes</div><div class="value" id="count">0</div></div>
+    <div class="card"><div>Total des commandes (DH)</div><div class="value" id="total">0</div></div>
+    <script>
+        const source = new EventSource("/analytics");
+        source.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            document.getElementById("count").innerText = data.count;
+            document.getElementById("total").innerText = data.total.toFixed(2);
+        };
+    </script>
+</body>
+</html>
